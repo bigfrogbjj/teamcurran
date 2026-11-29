@@ -38,12 +38,23 @@ export default async function ShopPage() {
         <h1 className="text-4xl sm:text-5xl font-black uppercase tracking-tight" style={{ fontFamily: 'var(--font-anton), Arial, sans-serif' }}>
           Team Store
         </h1>
-        <p className="text-gray-400 mt-2 text-base">Official Team Curran gear · Preorder closes Nov 26</p>
-        <p className="text-amber-500/80 text-xs mt-1">Note: Gi orders may take longer to arrive — apparel ships faster.</p>
+        <p className="text-gray-400 mt-2 text-base">Official Team Curran gear</p>
       </div>
 
-      {/* Filter nav + products */}
-      <ShopFilter products={allProducts} />
+      {/* Preorder closed banner */}
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
+        <div className="bg-gray-900 border border-gray-700 rounded-2xl px-8 py-14 max-w-xl mx-auto">
+          <div className="text-5xl mb-4">🥋</div>
+          <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-4" style={{ fontFamily: 'var(--font-anton), Arial, sans-serif' }}>
+            Preorder Complete
+          </h2>
+          <p className="text-gray-300 text-base leading-relaxed">
+            Checking on the status of your order? Our preorder is currently in production.
+            Check your email for updates on delivery.
+          </p>
+          <p className="text-gray-400 text-sm mt-4">Thank you again for your support.</p>
+        </div>
+      </div>
 
       <footer className="border-t border-gray-800 py-8 mt-4">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
