@@ -57,6 +57,14 @@ export async function POST(req: NextRequest) {
     discountPct = 30
   } else if (upperPromo === 'STAFF30') {
     discountPct = 30
+  } else if (upperPromo === 'ALEXASORDER') {
+    const { data: usedPromo } = await adminClient()
+      .from('tc_shop_orders')
+      .select('id')
+      .eq('promo_code', 'ALEXASORDER')
+      .eq('status', 'paid')
+      .maybeSingle()
+    if (!usedPromo) discountPct = 50
   } else if (upperPromo === 'BFN20') {
     try {
       const bfn = createClient(
