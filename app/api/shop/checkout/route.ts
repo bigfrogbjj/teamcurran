@@ -137,6 +137,7 @@ export async function POST(req: NextRequest) {
         shipping_minor: computedShipping,
         total_minor: totalMinor,
         discount_pct: discountPct,
+        ...(upperPromo ? { promo_code: upperPromo } : {}),
       })
     } catch (dbErr) {
       console.error('TC shop: failed to save pending order', dbErr)

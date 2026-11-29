@@ -35,6 +35,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: true, creditMinor: 5000 })
   }
 
+  if (upper === 'ALEXASORDER') {
+    const sb = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { persistSession: false, autoRefreshToken: false } }
+    )
+    const { data: used } = await sb
+      .from('tc_shop_orders')
+      .select('id')
+      .eq('promo_code', 'ALEXASORDER')
+      .eq('status', 'paid')
+      .maybeSingle()
+    if (used) {
+      return NextResponse.json({ valid: false, error: 'This code has already been used.' })
+    }
+    return NextResponse.json({ valid: true, discountPct: 50 })
+  }
+
   if (upper !== 'BFN20') {
     return NextResponse.json({ valid: false, error: 'Invalid promo code.' })
   }
