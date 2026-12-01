@@ -59,12 +59,51 @@ const ONE_TIME_CLASSES: Record<string, ClassEntry[]> = {
   '2026-12-18': [{ time: '6:30pm', name: "Women's Open Mat", tag: 'womens' }],
 }
 
+// Holiday schedule — dates where the normal schedule is replaced or closed
+// closed: true means the gym is closed entirely
+// classes: replaces the normal day's schedule
+export interface HolidayEntry {
+  label: string
+  closed?: boolean
+  classes?: ClassEntry[]
+}
+
+export const HOLIDAY_SCHEDULE: Record<string, HolidayEntry> = {
+  '2026-12-24': {
+    label: 'Christmas Eve',
+    classes: [{ time: '12pm', name: 'Gi Open Mat', tag: 'open-mat' }],
+  },
+  '2026-12-25': {
+    label: 'Christmas Day',
+    closed: true,
+  },
+  '2026-12-31': {
+    label: "New Year's Eve",
+    classes: [{ time: '12pm', name: 'Gi Open Mat', tag: 'open-mat' }],
+  },
+  '2027-01-01': {
+    label: "New Year's Day",
+    classes: [{ time: '12pm', name: 'NoGi Open Mat', tag: 'open-mat' }],
+  },
+}
+
 export function getTodaySchedule(): ClassEntry[] {
   const now = new Date()
   const dateKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  const holiday = HOLIDAY_SCHEDULE[dateKey]
+  if (holiday) return holiday.closed ? [] : (holiday.classes ?? [])
   const base = WEEKLY_SCHEDULE[now.getDay()] ?? []
   const extras = ONE_TIME_CLASSES[dateKey] ?? []
   return [...base, ...extras]
+}
+
+export function getUpcomingHolidays(): Array<{ date: string; entry: HolidayEntry }> {
+  const now = new Date()
+  const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  return Object.entries(HOLIDAY_SCHEDULE)
+    .filter(([date]) => date >= todayKey)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, entry]) => ({ date, entry }))
 }
 
 export const TAG_COLORS: Record<string, string> = {

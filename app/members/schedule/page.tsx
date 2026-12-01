@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { WEEKLY_SCHEDULE, TAG_COLORS } from '../../../lib/class-schedule'
+import { WEEKLY_SCHEDULE, TAG_COLORS, getUpcomingHolidays } from '../../../lib/class-schedule'
 import type { ClassEntry } from '../../../lib/class-schedule'
 import React from 'react'
 
@@ -29,6 +29,7 @@ export default async function SchedulePage() {
   if (!member?.is_tc_member) redirect('/members/login')
 
   const todayIndex = new Date().getDay()
+  const upcomingHolidays = getUpcomingHolidays()
 
   // Active days (indices with at least one class)
   const activeDays = [1, 2, 3, 4, 5, 6]
@@ -130,6 +131,35 @@ export default async function SchedulePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {activeDays.map(renderDay)}
         </div>
+
+        {/* Holiday schedule */}
+        {upcomingHolidays.length > 0 && (
+          <div className="mt-8 bg-gray-950 border border-amber-700/40 rounded-xl px-5 py-4">
+            <p className="text-amber-400 text-xs font-black uppercase tracking-widest mb-3">Holiday Schedule</p>
+            <div className="space-y-2">
+              {upcomingHolidays.map(({ date, entry }) => {
+                const d = new Date(date + 'T12:00:00')
+                const label = `${entry.label} · ${d.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`
+                return (
+                  <div key={date} className="flex items-start gap-3">
+                    <span className="text-gray-400 text-xs font-bold w-48 shrink-0">{label}</span>
+                    {entry.closed ? (
+                      <span className="text-xs font-bold text-red-400">Closed</span>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {(entry.classes ?? []).map((cls, i) => (
+                          <span key={i} className={`text-xs font-bold px-2 py-0.5 rounded border ${TAG_COLORS[cls.tag ?? 'open-mat']}`}>
+                            {cls.time} – {cls.name}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        )}
 
         {/* Notes */}
         <div className="mt-8 bg-gray-950 border border-gray-800 rounded-xl px-5 py-4 space-y-1">
