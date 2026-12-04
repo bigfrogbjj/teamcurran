@@ -19,5 +19,6 @@ create policy "Members can read own profile"
 -- Allow service role full access (for admin operations)
 create policy "Service role full access"
   on public.members for all
+  to service_role
   using (true)
   with check (true);
