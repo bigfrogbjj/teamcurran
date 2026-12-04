@@ -15,6 +15,8 @@
 --     through the existing policies;
 --   * anon gets nothing beyond published public posts and public events.
 
+begin;
+
 -- 1. Who is an admin. security definer so it can read members under RLS.
 create or replace function public.is_tc_admin()
 returns boolean
@@ -25,6 +27,9 @@ set search_path = public
 as $$
   select coalesce((select is_admin from public.members where id = auth.uid()), false);
 $$;
+
+revoke execute on function public.is_tc_admin() from public, anon;
+grant execute on function public.is_tc_admin() to authenticated, service_role;
 
 -- 2. members
 drop policy if exists "Service role full access" on public.members;
@@ -62,8 +67,12 @@ create policy "Admins manage events"
   using (public.is_tc_admin())
   with check (public.is_tc_admin());
 
+commit;
+
 -- 5. Check: every policy on these tables, and who it applies to.
 --    Nothing below should list {public} or {anon} with cmd ALL/INSERT/UPDATE/DELETE.
+--    On members, there must be NO insert/update/all policy for {public} or
+--    {authenticated}: a member could use it to set is_admin on themselves.
 select tablename, policyname, cmd, roles
 from pg_policies
 where schemaname = 'public'

@@ -16,6 +16,9 @@ as $$
   select coalesce((select is_admin from public.members where id = auth.uid()), false);
 $$;
 
+revoke execute on function public.is_tc_admin() from public, anon;
+grant execute on function public.is_tc_admin() to authenticated, service_role;
+
 -- TC Posts: newsletters and announcements
 create table if not exists public.tc_posts (
   id uuid default gen_random_uuid() primary key,
