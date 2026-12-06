@@ -15,8 +15,8 @@ const instructors = [
     rank: "Adult Thaiboxing & Kids Jiu-Jitsu",
     specialties: ["Adult Muay Thai", "Kids Jiu-Jitsu"],
     bio: "Chuck has been a cornerstone of Team Curran since the very first day the gym opened in 1997. Over 20+ years he transitioned from dedicated student to co-owner and instructor, managing both the Adult Thaiboxing and Junior Jiu-Jitsu programs. Chuck is a true embodiment of the Team Curran family.",
-    img: "/Chuck Pilcher.jpg",
-    imgAlt: "Chuck Pilcher, Muay Thai and Kids BJJ instructor at Team Curran Crystal Lake IL",
+    img: "/chuck-pilcher-bb.jpg",
+    imgAlt: "Chuck Pilcher, Black Belt, Muay Thai and Kids BJJ instructor at Team Curran Crystal Lake IL",
     imgPosition: "top",
   },
   {
