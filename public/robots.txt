@@ -1,6 +1,7 @@
 User-agent: *
 Disallow: /members/
 Disallow: /api/
+Disallow: /email/
 
 User-agent: *
 Crawl-delay: 10
