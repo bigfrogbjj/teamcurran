@@ -49,6 +49,36 @@ const instructors = [
     imgAlt: "AJ Serrato, Brazilian Jiu-Jitsu Black Belt instructor at Team Curran Crystal Lake IL",
     imgPosition: "top",
   },
+  {
+    name: "Eric Forschler",
+    title: "Instructor",
+    rank: "Black Belt under Professor Jeff Curran",
+    specialties: ["Adult Jiu-Jitsu", "Gi & No-Gi"],
+    bio: "Eric Forschler is a Black Belt under Professor Jeff Curran and an instructor at Team Curran Academy Headquarters. Eric's dedication to the art and his students reflects the core values Team Curran was built on.",
+    img: "/eric-forschler.jpg",
+    imgAlt: "Eric Forschler, Brazilian Jiu-Jitsu Black Belt instructor at Team Curran Crystal Lake IL",
+    imgPosition: "top",
+  },
+  {
+    name: "Adam Munaretto",
+    title: "Instructor",
+    rank: "Purple Belt under Professor Jeff Curran",
+    specialties: ["Adult Jiu-Jitsu", "Gi & No-Gi"],
+    bio: "Adam Munaretto is a Purple Belt under Professor Jeff Curran and an instructor at Team Curran Academy Headquarters. Adam brings a steady, technical approach to the mat and is committed to helping every student improve.",
+    img: "/adam-munaretto.jpg",
+    imgAlt: "Adam Munaretto, Brazilian Jiu-Jitsu Purple Belt instructor at Team Curran Crystal Lake IL",
+    imgPosition: "top",
+  },
+  {
+    name: "Ryan Harth",
+    title: "Instructor",
+    rank: "Brown Belt under Professor Jeff Curran",
+    specialties: ["Adult Jiu-Jitsu", "Gi & No-Gi"],
+    bio: "Ryan Harth is a Brown Belt under Professor Jeff Curran and an instructor at Team Curran Academy Headquarters. Ryan's growth on the mat and in the academy exemplifies the Team Curran standard of excellence.",
+    img: "/ryan-harth.jpg",
+    imgAlt: "Ryan Harth, Brazilian Jiu-Jitsu Brown Belt instructor at Team Curran Crystal Lake IL",
+    imgPosition: "top",
+  },
 ];
 
 export default function Instructors() {
