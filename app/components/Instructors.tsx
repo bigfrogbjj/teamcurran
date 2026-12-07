@@ -53,8 +53,8 @@ const instructors = [
     name: "Eric Forschler",
     title: "Instructor",
     rank: "Black Belt under Professor Jeff Curran",
-    specialties: ["Adult Jiu-Jitsu", "Gi & No-Gi"],
-    bio: "Eric Forschler is a Black Belt under Professor Jeff Curran and an instructor at Team Curran Academy Headquarters. Eric's dedication to the art and his students reflects the core values Team Curran was built on.",
+    specialties: [],
+    bio: "",
     img: "/eric-forschler.jpg",
     imgAlt: "Eric Forschler, Brazilian Jiu-Jitsu Black Belt instructor at Team Curran Crystal Lake IL",
     imgPosition: "top",
@@ -63,8 +63,8 @@ const instructors = [
     name: "Adam Munaretto",
     title: "Instructor",
     rank: "Purple Belt under Professor Jeff Curran",
-    specialties: ["Adult Jiu-Jitsu", "Gi & No-Gi"],
-    bio: "Adam Munaretto is a Purple Belt under Professor Jeff Curran and an instructor at Team Curran Academy Headquarters. Adam brings a steady, technical approach to the mat and is committed to helping every student improve.",
+    specialties: [],
+    bio: "",
     img: "/adam-munaretto.jpg",
     imgAlt: "Adam Munaretto, Brazilian Jiu-Jitsu Purple Belt instructor at Team Curran Crystal Lake IL",
     imgPosition: "top",
@@ -73,8 +73,8 @@ const instructors = [
     name: "Ryan Harth",
     title: "Instructor",
     rank: "Brown Belt under Professor Jeff Curran",
-    specialties: ["Adult Jiu-Jitsu", "Gi & No-Gi"],
-    bio: "Ryan Harth is a Brown Belt under Professor Jeff Curran and an instructor at Team Curran Academy Headquarters. Ryan's growth on the mat and in the academy exemplifies the Team Curran standard of excellence.",
+    specialties: [],
+    bio: "",
     img: "/ryan-harth.jpg",
     imgAlt: "Ryan Harth, Brazilian Jiu-Jitsu Brown Belt instructor at Team Curran Crystal Lake IL",
     imgPosition: "top",
@@ -116,7 +116,7 @@ export default function Instructors() {
                 <h3 className="text-xl font-black text-white uppercase mb-0.5">{instructor.name}</h3>
                 <p className="text-brand text-xs font-bold tracking-wider uppercase mb-1">{instructor.title}</p>
                 <p className="text-gray-500 text-xs uppercase tracking-wide mb-4">{instructor.rank}</p>
-                <p className="text-gray-400 text-sm leading-relaxed mb-5">{instructor.bio}</p>
+                {instructor.bio && <p className="text-gray-400 text-sm leading-relaxed mb-5">{instructor.bio}</p>}
                 <div className="flex flex-wrap gap-2">
                   {instructor.specialties.map((s) => (
                     <span key={s} className="bg-gray-800 border border-blue-900/40 text-gray-300 text-xs font-semibold px-2.5 py-1 rounded uppercase tracking-wide">
