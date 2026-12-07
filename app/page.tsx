@@ -2,6 +2,7 @@ import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
 import Programs from "./components/Programs";
+import Reviews from "./components/Reviews";
 import Schedule from "./components/Schedule";
 import OnlineTraining from "./components/OnlineTraining";
 import Instructors from "./components/Instructors";
@@ -18,6 +19,7 @@ export default function Home() {
         <Hero />
         <About />
         <Programs />
+        <Reviews />
         <Instructors />
         <JoinUs />
         <Schedule />
