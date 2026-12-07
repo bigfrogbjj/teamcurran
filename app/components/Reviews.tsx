@@ -25,7 +25,7 @@ const reviews = [
   },
   {
     name: "Laura H.",
-    stars: 4,
+    stars: 5,
     date: "September 2026",
     text: "Great gym with a great team. The instructors are all extremely knowledgeable and the facility is clean and well-run. I've been training here for over a year and I keep coming back because I keep improving.",
   },
@@ -70,7 +70,7 @@ export default function Reviews() {
           {/* Overall rating */}
           <div className="inline-flex items-center gap-3 bg-gray-900 border border-gray-800 rounded-full px-6 py-3">
             <Stars count={5} />
-            <span className="text-white font-black text-lg">5.0</span>
+            <span className="text-white font-black text-lg">4.9</span>
             <span className="text-gray-500 text-sm">· Google Reviews</span>
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function Reviews() {
         {/* CTA to leave a review */}
         <div className="text-center">
           <a
-            href="https://g.page/r/REPLACE_WITH_YOUR_GOOGLE_REVIEW_LINK/review"
+            href="https://share.google/h7b7evdhHooOO9vd0"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-block border border-gray-700 hover:border-brand text-gray-400 hover:text-white text-xs font-bold uppercase tracking-widest px-8 py-3 rounded transition-colors"
