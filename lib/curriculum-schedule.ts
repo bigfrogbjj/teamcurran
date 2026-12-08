@@ -99,12 +99,40 @@ export const NOVEMBER_2026: Record<string, DaySchedule> = {
   // Nov 26 = Thanksgiving — closed
   '2026-11-27': NOGI,
   '2026-11-28': { video: v(15) },
-  '2026-11-30': { video: v(16) },
+  // Nov 30 picks up at #15 per Dec–Jan whiteboard
+  '2026-11-30': { video: v(15) },
+}
+
+// December 2026 – January 2 schedule (from whiteboard)
+export const DECEMBER_2026: Record<string, DaySchedule> = {
+  '2026-12-01': { video: v(16) },
+  '2026-12-02': { video: v(17) },
+  '2026-12-03': { video: v(18) },
+  '2026-12-04': NOGI,
+  '2026-12-05': { video: v(19) },
+  '2026-12-07': { video: v(20) },
+  '2026-12-08': { video: v(21) },
+  '2026-12-09': { video: v(22) },
+  '2026-12-10': { video: v(23) },
+  '2026-12-11': NOGI,
+  '2026-12-12': { video: v(24) },
+  '2026-12-14': { video: v(25) },
+  '2026-12-15': { video: v(1) },
+  '2026-12-16': { video: v(2) },
+  '2026-12-17': { video: v(3) },
+  '2026-12-18': NOGI,
+  '2026-12-19': { video: v(4) },
+  '2026-12-21': { video: v(5) },
+  '2026-12-22': { video: v(6) },
+  '2026-12-23': { video: v(7) },
+  // Dec 24–25: closed (Christmas Eve / Christmas)
+  // Dec 31: closed (New Year's Eve)
 }
 
 export const MONTHLY_SCHEDULES: Record<string, Record<string, DaySchedule>> = {
   '2026-10': OCTOBER_2026,
   '2026-11': NOVEMBER_2026,
+  '2026-12': DECEMBER_2026,
 }
 
 export function getScheduleForDate(date: Date): DaySchedule | null {
