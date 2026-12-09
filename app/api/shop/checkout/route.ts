@@ -98,9 +98,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'WHOLESALE30 requires a minimum order of $500.' }, { status: 400 })
   }
 
+  const TAX_RATE = 0.0875 // Illinois 8.75%
+
   const subtotalAfterPct = lines.reduce((sum, l) => sum + discounted(l.priceMinor, discountPct) * l.qty, 0)
   const subtotalMinor = Math.max(0, subtotalAfterPct - creditMinor)
-  const totalMinor = subtotalMinor + computedShipping
+  const taxMinor = Math.round(subtotalMinor * TAX_RATE)
+  const totalMinor = subtotalMinor + taxMinor + computedShipping
 
   const nameParts = fullName.trim().split(/\s+/)
   const firstName = nameParts[0] ?? ''
@@ -114,6 +117,7 @@ export async function POST(req: NextRequest) {
     })),
     ...(creditMinor > 0 ? [{ name: '$50 Gift Credit', price: -creditMinor, unitQty: 1 }] : []),
     ...(computedShipping > 0 ? [{ name: 'Shipping', price: computedShipping, unitQty: 1 }] : []),
+    { name: 'Sales Tax (8.75%)', price: taxMinor, unitQty: 1 },
   ]
 
   try {
@@ -142,6 +146,7 @@ export async function POST(req: NextRequest) {
           qty: l.qty,
         })),
         subtotal_minor: subtotalMinor,
+        tax_minor: taxMinor,
         shipping_minor: computedShipping,
         total_minor: totalMinor,
         discount_pct: discountPct,
