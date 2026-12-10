@@ -56,7 +56,7 @@ export const WEEKLY_SCHEDULE: Record<number, ClassEntry[]> = {
 const ONE_TIME_CLASSES: Record<string, ClassEntry[]> = {
   '2026-10-30': [{ time: '5pm', name: 'Halloween Party @ Team Curran HQ', tag: 'open-mat' }],
   '2026-11-27': [{ time: '6:30pm', name: "Women's Open Mat", tag: 'womens' }],
-  '2026-12-18': [{ time: '6:30pm', name: "Women's Open Mat", tag: 'womens' }],
+  '2026-12-18': [{ time: '6:30pm', name: "Women's Open", tag: 'womens' }],
 }
 
 // Holiday schedule — dates where the normal schedule is replaced or closed
