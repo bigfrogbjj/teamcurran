@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 export default function Footer() {
   return (
     <footer className="bg-gray-950 border-t border-gray-800 py-12 px-6 sm:px-10">
@@ -103,6 +105,14 @@ export default function Footer() {
             />
           </a>
           <p className="text-gray-500 text-xs">Proud Member of the Pedro Sauer Association</p>
+          <div className="flex gap-5 justify-center mb-3">
+            <Link href="/privacy-policy" className="text-gray-600 hover:text-gray-400 text-xs transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/cookie-policy" className="text-gray-600 hover:text-gray-400 text-xs transition-colors">
+              Cookie Policy
+            </Link>
+          </div>
           <p className="text-gray-600 text-xs pb-2">
             © {new Date().getFullYear()} Team Curran Jiu-Jitsu Academy. All rights reserved.
           </p>
