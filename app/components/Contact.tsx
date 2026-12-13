@@ -45,10 +45,11 @@ export default function Contact() {
             >
               <div className="grid sm:grid-cols-2 gap-5">
                 <div>
-                  <label className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
+                  <label htmlFor="contact-name" className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
                     Name
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     required
                     value={form.name}
@@ -58,10 +59,11 @@ export default function Contact() {
                   />
                 </div>
                 <div>
-                  <label className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
+                  <label htmlFor="contact-phone" className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
                     Phone
                   </label>
                   <input
+                    id="contact-phone"
                     type="tel"
                     value={form.phone}
                     onChange={(e) => setForm({ ...form, phone: e.target.value })}
@@ -71,10 +73,11 @@ export default function Contact() {
                 </div>
               </div>
               <div>
-                <label className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
+                <label htmlFor="contact-email" className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
                   Email
                 </label>
                 <input
+                  id="contact-email"
                   type="email"
                   required
                   value={form.email}
@@ -84,10 +87,11 @@ export default function Contact() {
                 />
               </div>
               <div>
-                <label className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
+                <label htmlFor="contact-message" className="block text-gray-400 text-xs font-bold uppercase tracking-widest mb-1.5">
                   How Can We Help?
                 </label>
                 <textarea
+                  id="contact-message"
                   rows={4}
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}

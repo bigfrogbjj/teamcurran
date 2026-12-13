@@ -90,6 +90,7 @@ export default function Programs() {
                 <div className="flex gap-2">
                   <a
                     href={(prog as typeof programs[0] & { href?: string }).href ?? "#programs"}
+                    aria-label={`Learn more about ${prog.title}`}
                     className="flex-1 text-center border border-brand text-brand hover:bg-brand hover:text-white font-bold text-sm uppercase tracking-widest py-2.5 rounded transition-colors"
                   >
                     Learn More
@@ -98,6 +99,7 @@ export default function Programs() {
                     href="https://teamcurran.sites.zenplanner.com/sign-up-now.cfm?display=MBRSHPS&"
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={`Register for ${prog.title} (opens in a new tab)`}
                     className="flex-1 text-center bg-brand hover:bg-blue-800 text-white font-bold text-sm uppercase tracking-widest py-2.5 rounded transition-colors"
                   >
                     Register

@@ -19,8 +19,8 @@ export const metadata: Metadata = {
     "Brazilian Jiu-Jitsu, Muay Thai, and Kids BJJ in Crystal Lake, IL. Train under 5th Degree Pedro Sauer Black Belt Professor Jeff Curran. Serving Crystal Lake, Algonquin, Lake in the Hills, McHenry & Cary. 2-week trial $45.",
   keywords: "brazilian jiu jitsu crystal lake, BJJ crystal lake IL, jiu jitsu crystal lake, martial arts crystal lake IL, kids jiu jitsu crystal lake, muay thai crystal lake, Pedro Sauer, gracie jiu jitsu illinois",
   icons: {
-    icon: "/Team Curran C .png",
-    apple: "/Team Curran C .png",
+    icon: "/icon.png",
+    apple: "/icon.png",
   },
   openGraph: {
     title: "Team Curran Academy Headquarters | Crystal Lake, IL",
@@ -97,7 +97,15 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
         />
       </head>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:bg-brand focus:text-white focus:px-4 focus:py-2 focus:rounded focus:font-bold focus:text-sm focus:uppercase focus:tracking-widest"
+        >
+          Skip to main content
+        </a>
+        {children}
+      </body>
     </html>
   );
 }

@@ -10,7 +10,7 @@ const links = [
   { label: "Programs", href: "/#programs" },
   { label: "Schedule", href: "/#schedule" },
   { label: "Affiliates", href: "/affiliates" },
-  { label: "Videos", href: "https://teamcurrantv.com", external: true },
+  { label: "Videos", href: "https://teamcurrantv.com", external: true, newTab: true },
   { label: "Contact", href: "/#contact" },
   { label: "Shop", href: "/shop" },
 ];
@@ -43,6 +43,7 @@ export default function Navbar() {
               key={link.label}
               href={link.href}
               {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+              {...(link.newTab ? { "aria-label": `${link.label} (opens in a new tab)` } : {})}
               className="text-gray-300 hover:text-brand text-xs lg:text-sm font-semibold tracking-wide uppercase transition-colors whitespace-nowrap"
             >
               {link.label}
@@ -67,6 +68,8 @@ export default function Navbar() {
           className="md:hidden text-white p-2"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
         >
           <div className={`w-6 h-0.5 bg-white mb-1.5 transition-all ${open ? "rotate-45 translate-y-2" : ""}`} />
           <div className={`w-6 h-0.5 bg-white mb-1.5 transition-all ${open ? "opacity-0" : ""}`} />
@@ -76,7 +79,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {open && (
-        <div className="md:hidden bg-black border-t border-blue-900 px-4 py-4 flex flex-col gap-3">
+        <div id="mobile-menu" className="md:hidden bg-black border-t border-blue-900 px-4 py-4 flex flex-col gap-3">
           {links.map((link) => (
             <a
               key={link.label}

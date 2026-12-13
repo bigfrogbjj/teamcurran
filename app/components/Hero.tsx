@@ -3,8 +3,9 @@ import Image from "next/image";
 export default function Hero() {
   return (
     <section className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-      {/* Hero photo */}
+      {/* Hero photo — decorative, content described by heading below */}
       <div
+        aria-hidden="true"
         className="absolute inset-0 bg-cover bg-center"
         style={{ backgroundImage: "url('/new.jpg')" }}
       />
@@ -73,9 +74,9 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* Scroll indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <svg className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      {/* Scroll indicator — decorative */}
+      <div aria-hidden="true" className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
+        <svg aria-hidden="true" className="w-6 h-6 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </div>

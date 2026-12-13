@@ -39,10 +39,11 @@ const reviews = [
 
 function Stars({ count }: { count: number }) {
   return (
-    <div className="flex gap-0.5">
+    <div className="flex gap-0.5" role="img" aria-label={`${count} out of 5 stars`}>
       {[1, 2, 3, 4, 5].map((i) => (
         <svg
           key={i}
+          aria-hidden="true"
           className={`w-4 h-4 ${i <= count ? "text-yellow-400" : "text-gray-700"}`}
           fill="currentColor"
           viewBox="0 0 20 20"
@@ -68,10 +69,10 @@ export default function Reviews() {
           </h2>
           <div className="w-16 h-1 bg-brand mx-auto mt-6 mb-6" />
           {/* Overall rating */}
-          <div className="inline-flex items-center gap-3 bg-gray-900 border border-gray-800 rounded-full px-6 py-3">
+          <div className="inline-flex items-center gap-3 bg-gray-900 border border-gray-800 rounded-full px-6 py-3" aria-label="4.9 out of 5 stars on Google Reviews">
             <Stars count={5} />
-            <span className="text-white font-black text-lg">4.9</span>
-            <span className="text-gray-500 text-sm">· Google Reviews</span>
+            <span className="text-white font-black text-lg" aria-hidden="true">4.9</span>
+            <span className="text-gray-400 text-sm" aria-hidden="true">· Google Reviews</span>
           </div>
         </div>
 
@@ -85,7 +86,7 @@ export default function Reviews() {
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-white font-bold text-sm">{r.name}</p>
-                  <p className="text-gray-600 text-xs mt-0.5">{r.date}</p>
+                  <p className="text-gray-400 text-xs mt-0.5">{r.date}</p>
                 </div>
                 <Stars count={r.stars} />
               </div>
@@ -98,7 +99,7 @@ export default function Reviews() {
                   <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
                   <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
                 </svg>
-                <span className="text-gray-600 text-xs">Google</span>
+                <span className="text-gray-400 text-xs">Google</span>
               </div>
             </div>
           ))}
