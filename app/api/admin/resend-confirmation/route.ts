@@ -31,12 +31,23 @@ export async function POST(req: NextRequest) {
   await admin.from('tc_shop_orders').update({ status: 'pending' }).eq('id', id)
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://teamcurran.com'
-  await fetch(`${siteUrl}/api/shop/confirm`, {
+  const res = await fetch(`${siteUrl}/api/shop/confirm`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-internal-secret': process.env.INTERNAL_API_SECRET ?? '' },
     body: JSON.stringify({ checkoutSessionId: order.clover_session_id, skipCloverCheck: true }),
     cache: 'no-store',
   })
+  const result = await res.json().catch(() => null) as { ok?: boolean; reason?: string } | null
+
+  // Confirm only skips the Clover check when the internal secret matches. If
+  // it doesn't (secret missing here, or a preview build calling the live
+  // site), the order is still pending: say so rather than "sent".
+  if (!res.ok || !result?.ok) {
+    return NextResponse.json(
+      { error: `Order not confirmed: ${result?.reason ?? 'confirm failed'}. It is still pending.` },
+      { status: 502 }
+    )
+  }
 
   return NextResponse.json({ ok: true, customer: order.customer_name })
 }
