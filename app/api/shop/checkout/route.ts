@@ -30,8 +30,8 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Missing required fields.' }, { status: 400 })
   }
 
-  // Prices come from our own catalogue (with any admin price override), never
-  // from the browser: the cart is stored client-side, so a line's priceMinor
+  // Prices, names and colours come from our own catalogue (with any admin price
+  // override), never from the browser: the cart is stored client-side, so a line's priceMinor
   // can be edited to anything. Unknown products, sizes and odd quantities are
   // refused rather than charged.
   const catalogue = new Map((await getProductsWithPrices()).map((p) => [p.slug, p]))
@@ -47,8 +47,25 @@ export async function POST(req: NextRequest) {
     if (!product.variants.some((v) => v.sku === line.sizeLabel || v.label === line.sizeLabel)) {
       return NextResponse.json({ error: `Please choose a valid size for ${product.name}.` }, { status: 400 })
     }
+    // Name and colour also come from the catalogue: they go on the Clover
+    // receipt and the saved order, so a cheap item can't be relabelled as a gi.
+    const sleeve = product.sleeveVariants?.find((sv) => line.name === `${product.name} (${sv.label})`) ?? null
+    if (!sleeve && line.name !== product.name) {
+      return NextResponse.json({ error: `Please re-add ${product.name} to your cart.` }, { status: 400 })
+    }
+    const colours = sleeve?.colorVariants ?? product.colorVariants ?? []
+    const colour = line.colorKey ? colours.find((c) => c.key === line.colorKey) ?? null : null
+    if (colours.length > 0 && !colour) {
+      return NextResponse.json({ error: `Please choose a colour for ${product.name}.` }, { status: 400 })
+    }
+    if (colours.length === 0 && line.colorKey) {
+      return NextResponse.json({ error: `Please re-add ${product.name} to your cart.` }, { status: 400 })
+    }
     line.qty = qty
     line.priceMinor = product.priceMinor
+    line.name = sleeve ? `${product.name} (${sleeve.label})` : product.name
+    line.colorKey = colour?.key ?? null
+    line.colorLabel = colour?.label ?? null
   }
 
   if (!isCloverConfigured()) {
