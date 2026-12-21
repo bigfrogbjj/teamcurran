@@ -1,64 +1,23 @@
-import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 
-// Zen Planner Remote Login SSO
-// ZP POSTs: username (email), firstName, lastName, timestamp, signature
-// We log the signature for auditing but don't block on it — magic links still require email access.
+// Zen Planner Remote Login SSO — switched OFF (security hotfix, 2026-12-20).
+//
+// This route used to take an email from the POST body, generate a Supabase
+// magic link for it and redirect the caller straight to that link. Nothing
+// checked that the request came from Zen Planner (the signature check was
+// removed in Sept 2026), so anyone who knew a member's email — an admin's
+// included — could sign in as them, and from there into Big Frog via
+// /api/bfn-sso.
+//
+// Until the Zen Planner signature is verified properly, every POST is sent to
+// the normal member login. Members sign in with their password or a login link
+// sent to their own inbox. The GET stays so Zen Planner's connectivity test
+// still passes.
 
 export async function GET() {
   return new Response("OK", { status: 200 });
 }
 
 export async function POST(request: NextRequest) {
-  const rawBody = await request.text();
-  const params = new URLSearchParams(rawBody);
-
-  // ZP sends email as "username"
-  const email = params.get("username");
-  const timestamp = params.get("timestamp");
-  const firstName = params.get("firstName") ?? "";
-  const lastName = params.get("lastName") ?? "";
-
-  if (!email || !timestamp) {
-    console.log("[ZP Remote Login] missing email/timestamp");
-    return NextResponse.redirect(new URL("/members/login?error=missing", request.url));
-  }
-
-  // Reject stale requests (>10 minutes old)
-  const ts = parseInt(timestamp, 10);
-  if (Math.abs(Date.now() / 1000 - ts) > 600) {
-    console.log("[ZP Remote Login] stale timestamp for:", email);
-    return NextResponse.redirect(new URL("/members/login?error=expired", request.url));
-  }
-
-  const fullName = `${firstName} ${lastName}`.trim();
-  const tcAdmin = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
-  );
-
-  // Generate a magic link — member still needs to click it in their email
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://teamcurran.com";
-  const { data, error } = await tcAdmin.auth.admin.generateLink({
-    type: "magiclink",
-    email,
-    options: { redirectTo: `${siteUrl}/auth/callback?next=/members` },
-  });
-
-  if (error || !data?.properties?.action_link) {
-    console.error("[ZP Remote Login] magic link error:", error, "email:", email);
-    return NextResponse.redirect(new URL("/members/login", request.url));
-  }
-
-  // Provision member record — ZP only calls this for active members
-  const userId = data.user?.id;
-  if (userId) {
-    await tcAdmin.from("members").upsert(
-      { id: userId, email, full_name: fullName || email, active: true, is_tc_member: true, belt: "white" },
-      { onConflict: "id" }
-    );
-  }
-
-  console.log("[ZP Remote Login] success for:", email, fullName);
-  return NextResponse.redirect(data.properties.action_link);
+  return NextResponse.redirect(new URL("/members/login", request.url), 303);
 }

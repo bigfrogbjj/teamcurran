@@ -110,7 +110,7 @@ export async function DELETE(req: NextRequest) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://teamcurran.com'
   await fetch(`${siteUrl}/api/shop/confirm`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', 'x-internal-secret': process.env.INTERNAL_API_SECRET ?? '' },
     body: JSON.stringify({ checkoutSessionId: order.clover_session_id, skipCloverCheck: true }),
     cache: 'no-store',
   })

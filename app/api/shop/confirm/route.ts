@@ -150,8 +150,15 @@ export async function POST(req: NextRequest) {
 
   if (order.status === 'paid') return NextResponse.json({ ok: true, already: true })
 
+  // Skipping the Clover check marks an order paid without any payment, so only
+  // our own admin routes may ask for it, with the internal secret. A request
+  // from a browser always has its payment checked with Clover.
+  const internalSecret = process.env.INTERNAL_API_SECRET
+  const trustedCaller = !!internalSecret && req.headers.get('x-internal-secret') === internalSecret
+  const skipCheck = !!skipCloverCheck && trustedCaller
+
   // Verify payment with Clover before confirming
-  if (!skipCloverCheck) {
+  if (!skipCheck) {
     try {
       const { paid, state } = await getCheckoutStatus(checkoutSessionId)
       if (!paid) return NextResponse.json({ ok: false, reason: `Clover state: ${state}` })
