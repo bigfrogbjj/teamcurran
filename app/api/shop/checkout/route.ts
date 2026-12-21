@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { discounted } from '@/lib/tc-products'
+import { getProductsWithPrices } from '@/lib/tc-shop-prices'
 import { createHostedCheckout, isCloverConfigured } from '@/lib/clover'
 import type { CartLine } from '@/app/shop/CartContext'
 
@@ -27,6 +28,27 @@ export async function POST(req: NextRequest) {
 
   if (!lines?.length || !fullName || !email) {
     return NextResponse.json({ error: 'Missing required fields.' }, { status: 400 })
+  }
+
+  // Prices come from our own catalogue (with any admin price override), never
+  // from the browser: the cart is stored client-side, so a line's priceMinor
+  // can be edited to anything. Unknown products, sizes and odd quantities are
+  // refused rather than charged.
+  const catalogue = new Map((await getProductsWithPrices()).map((p) => [p.slug, p]))
+  for (const line of lines) {
+    const product = catalogue.get(line?.slug)
+    const qty = Number(line?.qty)
+    if (!product) {
+      return NextResponse.json({ error: 'An item in your cart is no longer available.' }, { status: 400 })
+    }
+    if (!Number.isInteger(qty) || qty < 1 || qty > 20) {
+      return NextResponse.json({ error: 'Please check the quantities in your cart.' }, { status: 400 })
+    }
+    if (!product.variants.some((v) => v.sku === line.sizeLabel || v.label === line.sizeLabel)) {
+      return NextResponse.json({ error: `Please choose a valid size for ${product.name}.` }, { status: 400 })
+    }
+    line.qty = qty
+    line.priceMinor = product.priceMinor
   }
 
   if (!isCloverConfigured()) {
