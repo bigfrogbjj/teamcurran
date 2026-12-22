@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { discounted } from '@/lib/tc-products'
 import { getProductsWithPrices } from '@/lib/tc-shop-prices'
+import { hasAllAccess } from '@/lib/bfn20'
 import { GIFT_CREDIT_CODE, GIFT_CREDIT_MINOR, giftCreditProblem } from '@/lib/tc-gift-credit'
 import { createHostedCheckout, isCloverConfigured } from '@/lib/clover'
 import { getStock } from '@/lib/tc-stock-server'
@@ -113,19 +114,11 @@ export async function POST(req: NextRequest) {
       .maybeSingle()
     if (!usedPromo) discountPct = 50
   } else if (upperPromo === 'BFN20') {
-    try {
-      const bfn = createClient(
-        process.env.BFN_SUPABASE_URL!,
-        process.env.BFN_SUPABASE_SERVICE_ROLE_KEY!,
-        { auth: { persistSession: false, autoRefreshToken: false } }
-      )
-      const { data: bfnMember } = await bfn
-        .from('members')
-        .select('status')
-        .eq('email', email.toLowerCase())
-        .maybeSingle()
-      if (bfnMember?.status === 'active') discountPct = 20
-    } catch {}
+    // Say so rather than quietly charging full price after a 20% quote.
+    if (!(await hasAllAccess(email))) {
+      return NextResponse.json({ error: 'BFN20 is for active Big Frog Nation All Access members only. Use your membership email, or remove the code.' }, { status: 400 })
+    }
+    discountPct = 20
   }
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://teamcurran.com'

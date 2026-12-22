@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { hasAllAccess } from '@/lib/bfn20'
 import { GIFT_CREDIT_CODE, GIFT_CREDIT_MINOR, giftCreditProblem } from '@/lib/tc-gift-credit'
 
 export async function POST(req: NextRequest) {
@@ -51,19 +52,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: false, error: 'Invalid promo code.' })
   }
 
-  const bfn = createClient(
-    process.env.BFN_SUPABASE_URL!,
-    process.env.BFN_SUPABASE_SERVICE_ROLE_KEY!,
-    { auth: { persistSession: false, autoRefreshToken: false } }
-  )
-
-  const { data: member } = await bfn
-    .from('members')
-    .select('status')
-    .eq('email', email.toLowerCase().trim())
-    .maybeSingle()
-
-  if (!member || member.status !== 'active') {
+  if (!(await hasAllAccess(email))) {
     return NextResponse.json({ valid: false, error: 'BFN20 is for Big Frog Nation All Access members only.' })
   }
 
