@@ -78,13 +78,13 @@ const GI_COLORS: TCColorVariant[] = [
 export const TC_PRODUCTS: TCProduct[] = [
   {
     slug: 'adult-rashguard',
-    name: 'Adult Rashguard',
+    name: 'Square C Rashguard',
     tagline: 'Competition-cut compression rashguard. Choose your sleeve length and rank color.',
     description: [
       'Competition-cut compression rashguard in the 2026 Team Curran design.',
       'Available in short sleeve and long sleeve. Select the color that matches your belt rank.',
     ],
-    priceMinor: 5495,
+    priceMinor: 4995,
     shippingMinor: 1000,
     imageUrl: '/rashguards/rashguard-nonranked-black.png',
     sleeveVariants: [
@@ -123,7 +123,7 @@ export const TC_PRODUCTS: TCProduct[] = [
   },
   {
     slug: 'kids-rashguard',
-    name: 'Kids Rashguard',
+    name: 'Square C Kids Rashguard',
     tagline: 'Youth compression rashguard. Choose your rank color.',
     description: ['Youth compression rashguard in the 2026 Team Curran design.'],
     priceMinor: 4495,
@@ -304,6 +304,19 @@ export const TC_PRODUCTS: TCProduct[] = [
     imageUrl: '/jacket.png',
     variants: APPAREL_SIZES,
     category: 'apparel',
+    subcategory: 'adult',
+  },
+  {
+    slug: 'classic-rashguard',
+    name: 'Classic Long Sleeve Rashguard',
+    tagline: 'Earlier Team Curran long sleeve in belt colors.',
+    description: ['Earlier Team Curran long sleeve rashguard in belt colors. Limited to what is on hand.'],
+    priceMinor: 5495,
+    shippingMinor: 1000,
+    imageUrl: null,
+    colorVariants: [{ key: 'blue-belt', label: 'Blue Belt', imageUrl: '', swatch: '#2563eb' }, { key: 'purple-belt', label: 'Purple Belt', imageUrl: '', swatch: '#7c3aed' }, { key: 'black-belt', label: 'Black Belt', imageUrl: '', swatch: '#dc2626' }],
+    variants: ADULT_SIZES,
+    category: 'training',
     subcategory: 'adult',
   },
   {

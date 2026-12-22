@@ -63,11 +63,11 @@ insert into public.tc_shop_stock (slug, color_key, size, qty) values
   ('hat-crown','','One size',11),
   ('hat-floatable','','One size',7),
   ('hat-imperial','','One size',2),
-  ('adult-rashguard','long:blue-belt','2XL',2),
-  ('adult-rashguard','long:purple-belt','S',1),
-  ('adult-rashguard','long:purple-belt','M',1),
-  ('adult-rashguard','long:purple-belt','3XL',1),
-  ('adult-rashguard','long:black-belt','2XL',1),
+  ('classic-rashguard','blue-belt','2XL',2),
+  ('classic-rashguard','purple-belt','S',1),
+  ('classic-rashguard','purple-belt','M',1),
+  ('classic-rashguard','purple-belt','3XL',1),
+  ('classic-rashguard','black-belt','2XL',1),
   ('adult-shorts','','S',1),
   ('adult-shorts','','M',6),
   ('adult-shorts','','L',6),
@@ -127,5 +127,5 @@ insert into public.tc_shop_stock (slug, color_key, size, qty) values
 on conflict (slug, color_key, size) do nothing;
 
 -- Drop preorder price overrides that would hide the new prices.
-update public.tc_shop_products set price_minor = 5495 where slug = 'adult-rashguard';
+update public.tc_shop_products set price_minor = 4995 where slug = 'adult-rashguard';
 update public.tc_shop_products set regular_price_minor = null;
