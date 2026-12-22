@@ -759,10 +759,7 @@ export default function AdminShopPage() {
                             <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-1">Regular Price ($) <span className="text-gray-600 normal-case font-normal">(struck out)</span></label>
                             <input type="number" step="0.01" min="0" value={form.regular_price} onChange={(e) => setForm((f) => ({ ...f, regular_price: e.target.value }))} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white text-sm focus:border-blue-600 focus:outline-none" placeholder="59.95 (optional)" />
                           </div>
-                          <div>
-                            <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-1">Shipping ($)</label>
-                            <input type="number" step="0.01" min="0" value={form.shipping} onChange={(e) => setForm((f) => ({ ...f, shipping: e.target.value }))} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white text-sm focus:border-blue-600 focus:outline-none" placeholder="10.00" />
-                          </div>
+                          <p className="sm:col-span-2 text-xs text-gray-500">Shipping is automatic: $14.95, or $21.95 with a gi, plus 10% of each extra item after tax. Pickup is free.</p>
                           <div>
                             <label className="text-xs font-bold uppercase tracking-widest text-gray-400 block mb-1">Preorder Closes</label>
                             <input type="date" value={form.preorder_closes_at} onChange={(e) => setForm((f) => ({ ...f, preorder_closes_at: e.target.value }))} className="w-full bg-gray-800 border border-gray-700 rounded px-3 py-2 text-white text-sm focus:border-blue-600 focus:outline-none" />
@@ -804,7 +801,6 @@ export default function AdminShopPage() {
                           <p className="text-gray-400 text-xs">
                             {fmt(p.price_minor)}
                             {p.regular_price_minor && <span className="line-through text-gray-600 ml-1">{fmt(p.regular_price_minor)}</span>}
-                            {' · Shipping '}{fmt(p.shipping_minor)}
                             {p.preorder_closes_at && (
                               <span className={`ml-2 ${isPreorderClosed(p.preorder_closes_at) ? 'text-red-500' : 'text-yellow-500'}`}>
                                 · {isPreorderClosed(p.preorder_closes_at) ? 'Closed' : 'Closes'}{' '}
