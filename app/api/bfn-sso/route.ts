@@ -43,7 +43,23 @@ export async function GET(req: NextRequest) {
 
   if (error || !data?.properties?.action_link) {
     console.error("BFN SSO error:", error);
-    return NextResponse.redirect(`https://bigfrogbjj.com/sign-in?redirect=${encodeURIComponent(libraryPath)}`);
+    return NextResponse.redirect(`https://bigfrogbjj.com/login?redirect=${encodeURIComponent(libraryPath)}`);
+  }
+
+  // Never sign anyone into a Big Frog admin account from here. This link trusts
+  // the Team Curran login's email alone, and a Team Curran admin can set the
+  // password on any login, so it would be a way into Big Frog as its admin.
+  // Admins sign in on Big Frog itself. If the check fails, refuse.
+  const { data: bfnAdmins, error: adminsError } = await bfnAdmin
+    .from("admin_users")
+    .select("email, supabase_user_id");
+  const ssoEmail = user.email.toLowerCase();
+  const isBfnAdmin = (bfnAdmins ?? []).some(
+    (a) => a.supabase_user_id === data.user?.id || a.email?.toLowerCase() === ssoEmail
+  );
+  if (adminsError || !bfnAdmins || isBfnAdmin) {
+    if (!isBfnAdmin) console.error("BFN SSO: could not read admin list:", adminsError);
+    return NextResponse.redirect(`https://bigfrogbjj.com/login?redirect=${encodeURIComponent(libraryPath)}`);
   }
 
   // Ensure BFN members row exists with gym access so library is unlocked
