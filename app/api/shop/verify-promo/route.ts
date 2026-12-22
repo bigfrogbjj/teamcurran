@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { GIFT_CREDIT_CODE, GIFT_CREDIT_MINOR, giftCreditProblem } from '@/lib/tc-gift-credit'
 
 export async function POST(req: NextRequest) {
   const { code, email } = await req.json() as { code?: string; email?: string }
@@ -17,22 +18,15 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ valid: true, discountPct: 30 })
   }
 
-  if (upper === 'TIMSULLIVAN50') {
+  if (upper === GIFT_CREDIT_CODE) {
     const sb = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL!,
       process.env.SUPABASE_SERVICE_ROLE_KEY!,
       { auth: { persistSession: false, autoRefreshToken: false } }
     )
-    const { data: used } = await sb
-      .from('tc_shop_orders')
-      .select('id')
-      .eq('credit_code', 'TIMSULLIVAN50')
-      .eq('status', 'paid')
-      .maybeSingle()
-    if (used) {
-      return NextResponse.json({ valid: false, error: 'This gift credit has already been used.' })
-    }
-    return NextResponse.json({ valid: true, creditMinor: 5000 })
+    const problem = await giftCreditProblem(sb)
+    if (problem) return NextResponse.json({ valid: false, error: problem })
+    return NextResponse.json({ valid: true, creditMinor: GIFT_CREDIT_MINOR })
   }
 
   if (upper === 'ALEXASORDER') {
