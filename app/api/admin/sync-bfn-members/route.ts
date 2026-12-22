@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
+import { grantStudentAccess } from '@/lib/bfn-membership'
 
 // One-time sync: ensures every active TC member exists in BFN with watch library access.
 // Protected by INTERNAL_API_SECRET header.
@@ -20,8 +21,6 @@ export async function POST(req: NextRequest) {
     process.env.BFN_SUPABASE_SERVICE_ROLE_KEY!,
     { auth: { persistSession: false, autoRefreshToken: false } }
   )
-
-  const gymId = process.env.BFN_TC_GYM_ID!
 
   // Fetch all TC members with active membership
   const { data: tcMembers, error: tcErr } = await tcAdmin
@@ -49,22 +48,8 @@ export async function POST(req: NextRequest) {
       const bfnUserId = data.user?.id
       if (!bfnUserId) throw new Error('No BFN user id returned')
 
-      // Check if a BFN members row already exists for this email (may have a different id)
-      const { data: existing } = await bfnAdmin.from('members').select('id').eq('email', member.email).maybeSingle()
-      const rowId = existing?.id ?? bfnUserId
-
-      const { error: upsertErr } = await bfnAdmin.from('members').upsert(
-        {
-          id: rowId,
-          email: member.email,
-          full_name: member.full_name || member.email,
-          gym_id: gymId,
-          tier: 'nation',
-          status: 'active',
-        },
-        { onConflict: 'id' }
-      )
-      if (upsertErr) throw upsertErr
+      // A paid Big Frog membership is left as it is.
+      await grantStudentAccess(bfnAdmin, { email: member.email, authUserId: bfnUserId, fullName: member.full_name })
 
       results.push({ email: member.email, action: 'synced' })
     } catch (err: unknown) {

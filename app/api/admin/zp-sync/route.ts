@@ -2,6 +2,7 @@ import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { grantStudentAccess, revokeStudentAccess } from "@/lib/bfn-membership";
 
 // Supports two ZP CSV export formats:
 //   Format A: "First Name","Last Name","Email","Phone","Status"
@@ -155,10 +156,6 @@ export async function POST(request: NextRequest) {
   const tcUserMap = new Map(allTcUsers.map((u) => [u.email?.toLowerCase(), u]));
   const bfnUserMap = new Map(allBfnUsers.map((u) => [u.email?.toLowerCase(), u]));
 
-  // Pre-fetch all BFN member tiers to avoid per-row queries and prevent downgrading paid members
-  const { data: allBfnMembers } = await bfnAdmin.from("members").select("id, tier");
-  const bfnTierMap = new Map((allBfnMembers ?? []).map((m: { id: string; tier: string }) => [m.id, m.tier]));
-
   // Track which emails have already had a welcome email sent
   const { data: existingMembers } = await tcAdmin.from("members").select("email, welcome_sent");
   const welcomeSentSet = new Set(
@@ -233,25 +230,19 @@ export async function POST(request: NextRequest) {
         }
 
         if (bfnUserId) {
-          const accessUntil = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000)
-            .toISOString().slice(0, 10);
-
-          // Don't downgrade paid all_access members — tier was pre-fetched before sync
-          const isAlreadyPaidTier = bfnTierMap.get(bfnUserId) === "all_access";
-
-          await bfnAdmin.from("members").upsert(
-            {
-              id: bfnUserId,
+          // A paid Big Frog membership is left as it is.
+          // An error here must not stop the welcome email below.
+          try {
+            await grantStudentAccess(bfnAdmin, {
               email: row.email,
-              full_name: row.name || row.email,
-              gym_id: process.env.BFN_TC_GYM_ID,
-              // Don't overwrite tier/status for paid all_access members
-              ...(!isAlreadyPaidTier ? { tier: "nation", status: "active" } : {}),
-              gym_tchq_access_until: accessUntil,
-            },
-            { onConflict: "id" }
-          );
-          bfnProvisioned++;
+              authUserId: bfnUserId,
+              fullName: row.name,
+              setAccessDate: true,
+            });
+            bfnProvisioned++;
+          } catch (err) {
+            errors.push(`BFN access ${row.email}: ${String(err)}`);
+          }
         }
 
         // --- Brevo via BFN (tag + welcome email for brand-new members only) ---
@@ -271,8 +262,10 @@ export async function POST(request: NextRequest) {
           deactivated++;
         }
         const bfnUser = bfnUserMap.get(row.email.toLowerCase());
-        if (bfnUser) {
-          await bfnAdmin.from("members").update({ gym_id: null, status: "inactive" }).eq("id", bfnUser.id);
+        try {
+          await revokeStudentAccess(bfnAdmin, { email: row.email, authUserId: bfnUser?.id, deactivate: true });
+        } catch (err) {
+          errors.push(`BFN access ${row.email}: ${String(err)}`);
         }
         const untagErr = await callBfnInternal("untag-tc-member", { email: row.email });
         if (untagErr) errors.push(`Brevo untag ${row.email}: ${untagErr}`);
