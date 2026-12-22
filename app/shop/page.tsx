@@ -1,13 +1,18 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { getProductsWithPrices } from '@/lib/tc-shop-prices'
+import { getStock } from '@/lib/tc-stock-server'
 import CartIcon from './CartIcon'
 import ShopFilter from './ShopFilter'
 
+export const dynamic = 'force-dynamic'
 export const metadata = { title: 'Team Curran Shop', robots: 'noindex,nofollow' }
 
 export default async function ShopPage() {
-  const allProducts = await getProductsWithPrices()
+  const [all, stock] = await Promise.all([getProductsWithPrices(), getStock()])
+  const products = all.filter((p) => !p.hidden)
+  const inStock = new Set(Object.entries(stock).filter(([, qty]) => qty > 0).map(([id]) => id.split('|')[0]))
+  const soldOut = products.filter((p) => !inStock.has(p.slug)).map((p) => p.slug)
 
   return (
     <div className="min-h-screen bg-black text-white" style={{ fontFamily: 'var(--font-oswald), Arial, sans-serif' }}>
@@ -41,20 +46,7 @@ export default async function ShopPage() {
         <p className="text-gray-400 mt-2 text-base">Official Team Curran gear</p>
       </div>
 
-      {/* Preorder closed banner */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
-        <div className="bg-gray-900 border border-gray-700 rounded-2xl px-8 py-14 max-w-xl mx-auto">
-          <div className="text-5xl mb-4">🥋</div>
-          <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-4" style={{ fontFamily: 'var(--font-anton), Arial, sans-serif' }}>
-            Preorder Complete
-          </h2>
-          <p className="text-gray-300 text-base leading-relaxed">
-            Checking on the status of your order? Our preorder is currently in production.
-            Check your email for updates on delivery.
-          </p>
-          <p className="text-gray-400 text-sm mt-4">Thank you again for your support.</p>
-        </div>
-      </div>
+      <ShopFilter products={products} soldOut={soldOut} />
 
       <footer className="border-t border-gray-800 py-8 mt-4">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">

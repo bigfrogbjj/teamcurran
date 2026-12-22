@@ -410,6 +410,7 @@ export default function AdminShopPage() {
             <h1 className="text-3xl font-black uppercase" style={{ fontFamily: 'var(--font-anton), Arial, sans-serif' }}>Team Store</h1>
           </div>
           <Link href="/admin" className="text-gray-500 hover:text-blue-400 text-sm transition-colors">← Admin</Link>
+          <Link href="/admin/shop/inventory" className="text-blue-400 hover:underline text-sm">Manage inventory →</Link>
         </div>
 
         {/* Tabs */}

@@ -3,6 +3,8 @@ import { createClient } from '@supabase/supabase-js'
 import { discounted } from '@/lib/tc-products'
 import { getProductsWithPrices } from '@/lib/tc-shop-prices'
 import { createHostedCheckout, isCloverConfigured } from '@/lib/clover'
+import { getStock } from '@/lib/tc-stock-server'
+import { TAX_RATE, calcShipping, stockColor, stockId } from '@/lib/tc-stock'
 import type { CartLine } from '@/app/shop/CartContext'
 
 function adminClient() {
@@ -35,10 +37,13 @@ export async function POST(req: NextRequest) {
   // can be edited to anything. Unknown products, sizes and odd quantities are
   // refused rather than charged.
   const catalogue = new Map((await getProductsWithPrices()).map((p) => [p.slug, p]))
+  const stock = await getStock()
+  const wanted: Record<string, number> = {}
+  const stockRefs: { slug: string; color_key: string; size: string }[] = []
   for (const line of lines) {
     const product = catalogue.get(line?.slug)
     const qty = Number(line?.qty)
-    if (!product) {
+    if (!product || product.hidden) {
       return NextResponse.json({ error: 'An item in your cart is no longer available.' }, { status: 400 })
     }
     if (!Number.isInteger(qty) || qty < 1 || qty > 20) {
@@ -66,6 +71,15 @@ export async function POST(req: NextRequest) {
     line.name = sleeve ? `${product.name} (${sleeve.label})` : product.name
     line.colorKey = colour?.key ?? null
     line.colorLabel = colour?.label ?? null
+
+    const ref = { slug: product.slug, color_key: stockColor(sleeve?.key, colour?.key), size: line.sizeLabel }
+    const id = stockId(ref.slug, ref.color_key, ref.size)
+    wanted[id] = (wanted[id] ?? 0) + qty
+    if (wanted[id] > (stock[id] ?? 0)) {
+      const left = stock[id] ?? 0
+      return NextResponse.json({ error: `${line.name} in size ${line.sizeLabel} ${left ? `has only ${left} left` : 'is sold out'}.` }, { status: 400 })
+    }
+    stockRefs.push(ref)
   }
 
   if (!isCloverConfigured()) {
@@ -123,24 +137,17 @@ export async function POST(req: NextRequest) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://teamcurran.com'
   const externalRef = `tc-shop-${Date.now()}`
 
-  const totalQty = lines.reduce((s, l) => s + l.qty, 0)
-  function calcShipping(qty: number) {
-    if (qty <= 1) return 1000
-    if (qty === 2) return 1500
-    if (qty <= 5) return 2000
-    return 2500
-  }
-  const computedShipping = shippingMinor > 0 ? calcShipping(totalQty) : 0
   // WHOLESALE30 requires $500 pre-discount subtotal
   const rawSubtotalMinor = lines.reduce((sum, l) => sum + l.priceMinor * l.qty, 0)
   if (upperPromo === 'WHOLESALE30' && rawSubtotalMinor < 50000) {
     return NextResponse.json({ error: 'WHOLESALE30 requires a minimum order of $500.' }, { status: 400 })
   }
 
-  const TAX_RATE = 0.0875 // Illinois 8.75%
-
   const subtotalAfterPct = lines.reduce((sum, l) => sum + discounted(l.priceMinor, discountPct) * l.qty, 0)
   const subtotalMinor = Math.max(0, subtotalAfterPct - creditMinor)
+  const computedShipping = shippingMinor > 0
+    ? calcShipping(lines.map((l) => ({ slug: l.slug, unitMinor: discounted(l.priceMinor, discountPct), qty: l.qty })))
+    : 0
   const taxMinor = Math.round(subtotalMinor * TAX_RATE)
   const totalMinor = subtotalMinor + taxMinor + computedShipping
 
@@ -179,7 +186,8 @@ export async function POST(req: NextRequest) {
         customer_phone: phone ?? null,
         customer_gym: gym ?? null,
         ship_address: shipAddress ?? null,
-        lines: lines.map((l) => ({
+        lines: lines.map((l, i) => ({
+          ...stockRefs[i],
           name: [l.name, l.colorLabel, `Size ${l.sizeLabel}`].filter(Boolean).join(' · '),
           price_minor: discounted(l.priceMinor, discountPct),
           qty: l.qty,
