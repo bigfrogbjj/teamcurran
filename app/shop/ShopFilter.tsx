@@ -5,18 +5,23 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { money, type TCProduct } from '@/lib/tc-products'
 
-type Filter = 'all' | 'adult' | 'youth'
+type Filter = 'all' | 'adult' | 'youth' | 'soldout'
 
 const FILTERS: { key: Filter; label: string }[] = [
   { key: 'all',   label: 'All' },
   { key: 'adult', label: 'Adult' },
   { key: 'youth', label: 'Youth' },
+  { key: 'soldout', label: 'Sold Out' },
 ]
 
 export default function ShopFilter({ products, soldOut }: { products: TCProduct[]; soldOut: string[] }) {
   const [active, setActive] = useState<Filter>('all')
 
-  const filtered = active === 'all' ? products : products.filter((p) => p.subcategory === active)
+  const filtered = products.filter((p) =>
+    active === 'soldout'
+      ? soldOut.includes(p.slug)
+      : !soldOut.includes(p.slug) && (active === 'all' || p.subcategory === active)
+  )
   const training = filtered.filter((p) => p.category === 'training')
   const apparel  = filtered.filter((p) => p.category === 'apparel')
 
