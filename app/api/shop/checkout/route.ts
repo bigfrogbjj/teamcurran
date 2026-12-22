@@ -169,7 +169,7 @@ export async function POST(req: NextRequest) {
     })),
     ...(creditMinor > 0 ? [{ name: 'Gift Credit', price: -creditMinor, unitQty: 1 }] : []),
     ...(computedShipping > 0 ? [{ name: 'Shipping', price: computedShipping, unitQty: 1 }] : []),
-    { name: 'Sales Tax (8.75%)', price: taxMinor, unitQty: 1 },
+    ...(taxMinor > 0 ? [{ name: 'Sales Tax (8.75%)', price: taxMinor, unitQty: 1 }] : []),
   ]
 
   try {
