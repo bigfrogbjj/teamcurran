@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
+import { grantStudentAccess, revokeStudentAccess } from "@/lib/bfn-membership";
 
 // Zen Planner People webhook handler
 // Provisions/updates TC Supabase accounts and BF Nation accounts when member status changes
@@ -108,10 +109,12 @@ export async function POST(request: NextRequest) {
 
     // BFN_TC_GYM_ID = UUID of Team Curran's row in the nation_gyms table
     // status: 'active' is required for gymMember check to grant watch library access
-    await bfnAdmin.from("members").upsert(
-      { id: bfnUserId, email, full_name: fullName || email, gym_id: process.env.BFN_TC_GYM_ID, tier: "nation", status: "active" },
-      { onConflict: "id" }
-    );
+    // A paid Big Frog membership is left as it is.
+    try {
+      await grantStudentAccess(bfnAdmin, { email, authUserId: bfnUserId, fullName });
+    } catch (err) {
+      console.error("ZP webhook: could not set BFN access:", err);
+    }
 
     // Tag in Brevo via BFN (best-effort)
     const secret = process.env.INTERNAL_API_SECRET;
@@ -134,8 +137,10 @@ export async function POST(request: NextRequest) {
 
     const { data: { users: bfnUsers } } = await bfnAdmin.auth.admin.listUsers();
     const bfnUser = bfnUsers.find((u) => u.email === email);
-    if (bfnUser) {
-      await bfnAdmin.from("members").update({ gym_id: null }).eq("id", bfnUser.id);
+    try {
+      await revokeStudentAccess(bfnAdmin, { email, authUserId: bfnUser?.id });
+    } catch (err) {
+      console.error("ZP webhook: could not remove BFN access:", err);
     }
 
     console.log(`Deactivated member: ${email}`);

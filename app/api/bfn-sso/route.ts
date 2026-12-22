@@ -2,6 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { createClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { grantStudentAccess } from "@/lib/bfn-membership";
 
 // Generates a BF Nation magic link for the currently logged-in TC member
 // and redirects them to bigfrogbjj.com/watch/library
@@ -70,17 +71,12 @@ export async function GET(req: NextRequest) {
       process.env.SUPABASE_SERVICE_ROLE_KEY!
     ).from("members").select("full_name").eq("id", user.id).maybeSingle();
 
-    await bfnAdmin.from("members").upsert(
-      {
-        id: bfnUserId,
-        email: user.email,
-        full_name: tcMember?.full_name || user.email,
-        gym_id: process.env.BFN_TC_GYM_ID,
-        tier: "nation",
-        status: "active",
-      },
-      { onConflict: "id" }
-    );
+    // Never blocks the sign-in; a paid Big Frog membership is left as it is.
+    try {
+      await grantStudentAccess(bfnAdmin, { email: user.email, authUserId: bfnUserId, fullName: tcMember?.full_name });
+    } catch (err) {
+      console.error("BFN SSO: could not set library access:", err);
+    }
   }
 
   // Tag member as active Team Curran in Brevo (best-effort, non-blocking)
