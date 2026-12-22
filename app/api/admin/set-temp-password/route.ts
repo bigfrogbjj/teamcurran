@@ -31,6 +31,15 @@ export async function POST(request: NextRequest) {
 
   let userId: string;
   if (existing) {
+    // One admin must not be able to take over another's login. Your own is fine.
+    if (existing.id !== user.id) {
+      const { data: target, error: targetError } = await tcAdmin
+        .from("members").select("is_admin").eq("id", existing.id).maybeSingle();
+      if (targetError) return NextResponse.json({ error: "Could not check that account. Nothing was changed." }, { status: 500 });
+      if (target?.is_admin) {
+        return NextResponse.json({ error: "That email belongs to an admin. They can reset it themselves from the login page." }, { status: 403 });
+      }
+    }
     const { error } = await tcAdmin.auth.admin.updateUserById(existing.id, { password });
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
     userId = existing.id;
