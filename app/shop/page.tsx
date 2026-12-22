@@ -41,16 +41,15 @@ export default async function ShopPage() {
         <p className="text-gray-400 mt-2 text-base">Official Team Curran gear</p>
       </div>
 
-      {/* Preorder closed banner */}
+      {/* Preorder status banner */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 text-center">
         <div className="bg-gray-900 border border-gray-700 rounded-2xl px-8 py-14 max-w-xl mx-auto">
           <div className="text-5xl mb-4">🥋</div>
           <h2 className="text-2xl font-black uppercase tracking-tight text-white mb-4" style={{ fontFamily: 'var(--font-anton), Arial, sans-serif' }}>
-            Preorder Complete
+            Preorders Are In!
           </h2>
           <p className="text-gray-300 text-base leading-relaxed">
-            Checking on the status of your order? Our preorder is currently in production.
-            Check your email for updates on delivery.
+            Preorders are in and are being shipped out or are ready for pickup.
           </p>
           <p className="text-gray-400 text-sm mt-4">Thank you again for your support.</p>
         </div>
