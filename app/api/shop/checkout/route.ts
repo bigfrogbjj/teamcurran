@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { discounted } from '@/lib/tc-products'
 import { getProductsWithPrices } from '@/lib/tc-shop-prices'
+import { GIFT_CREDIT_CODE, GIFT_CREDIT_MINOR, giftCreditProblem } from '@/lib/tc-gift-credit'
 import { createHostedCheckout, isCloverConfigured } from '@/lib/clover'
 import { getStock } from '@/lib/tc-stock-server'
 import { TAX_RATE, calcShipping, stockColor, stockId } from '@/lib/tc-stock'
@@ -92,17 +93,10 @@ export async function POST(req: NextRequest) {
   const upperPromo = promoCode?.toUpperCase()
   const upperCredit = creditCode?.toUpperCase()
 
-  if (upperCredit === 'TIMSULLIVAN50') {
-    const { data: usedCredit } = await adminClient()
-      .from('tc_shop_orders')
-      .select('id')
-      .eq('credit_code', 'TIMSULLIVAN50')
-      .eq('status', 'paid')
-      .maybeSingle()
-    if (usedCredit) {
-      return NextResponse.json({ error: 'This gift credit has already been used.' }, { status: 400 })
-    }
-    creditMinor = 5000
+  if (upperCredit === GIFT_CREDIT_CODE) {
+    const problem = await giftCreditProblem(adminClient())
+    if (problem) return NextResponse.json({ error: problem }, { status: 400 })
+    creditMinor = GIFT_CREDIT_MINOR
   }
 
   if (upperPromo === 'WHOLESALE30') {
@@ -144,12 +138,24 @@ export async function POST(req: NextRequest) {
   }
 
   const subtotalAfterPct = lines.reduce((sum, l) => sum + discounted(l.priceMinor, discountPct) * l.qty, 0)
-  const subtotalMinor = Math.max(0, subtotalAfterPct - creditMinor)
-  const computedShipping = shippingMinor > 0
+  // The credit never exceeds the items, so Clover's total always matches ours.
+  creditMinor = Math.min(creditMinor, subtotalAfterPct)
+  const subtotalMinor = subtotalAfterPct - creditMinor
+  // Shipping follows the address, not the amount the browser sends: an address
+  // means we ship it and charge for it, no address means pickup.
+  const shipTo = shipAddress?.trim() || null
+  if (shippingMinor > 0 && !shipTo) {
+    return NextResponse.json({ error: 'Please enter your full shipping address.' }, { status: 400 })
+  }
+  const computedShipping = shipTo
     ? calcShipping(lines.map((l) => ({ slug: l.slug, unitMinor: discounted(l.priceMinor, discountPct), qty: l.qty })))
     : 0
   const taxMinor = Math.round(subtotalMinor * TAX_RATE)
   const totalMinor = subtotalMinor + taxMinor + computedShipping
+  // Clover can't take a payment of $0.
+  if (totalMinor <= 0) {
+    return NextResponse.json({ error: 'Your gift credit covers this whole order, and checkout needs an amount to charge. Please add another item.' }, { status: 400 })
+  }
 
   const nameParts = fullName.trim().split(/\s+/)
   const firstName = nameParts[0] ?? ''
@@ -161,9 +167,9 @@ export async function POST(req: NextRequest) {
       price: discounted(line.priceMinor, discountPct),
       unitQty: line.qty,
     })),
-    ...(creditMinor > 0 ? [{ name: '$50 Gift Credit', price: -creditMinor, unitQty: 1 }] : []),
+    ...(creditMinor > 0 ? [{ name: 'Gift Credit', price: -creditMinor, unitQty: 1 }] : []),
     ...(computedShipping > 0 ? [{ name: 'Shipping', price: computedShipping, unitQty: 1 }] : []),
-    { name: 'Sales Tax (8.75%)', price: taxMinor, unitQty: 1 },
+    ...(taxMinor > 0 ? [{ name: 'Sales Tax (8.75%)', price: taxMinor, unitQty: 1 }] : []),
   ]
 
   try {
@@ -177,7 +183,7 @@ export async function POST(req: NextRequest) {
 
     // Save pending order
     try {
-      await adminClient().from('tc_shop_orders').insert({
+      const { error: saveError } = await adminClient().from('tc_shop_orders').insert({
         clover_session_id: session.checkoutSessionId,
         external_ref: externalRef,
         status: 'pending',
@@ -185,7 +191,7 @@ export async function POST(req: NextRequest) {
         customer_email: email.toLowerCase(),
         customer_phone: phone ?? null,
         customer_gym: gym ?? null,
-        ship_address: shipAddress ?? null,
+        ship_address: shipTo,
         lines: lines.map((l, i) => ({
           ...stockRefs[i],
           name: [l.name, l.colorLabel, `Size ${l.sizeLabel}`].filter(Boolean).join(' · '),
@@ -198,9 +204,15 @@ export async function POST(req: NextRequest) {
         total_minor: totalMinor,
         discount_pct: discountPct,
         ...(upperPromo ? { promo_code: upperPromo } : {}),
+        ...(creditMinor > 0 ? { credit_code: GIFT_CREDIT_CODE } : {}),
       })
+      if (saveError) throw saveError
     } catch (dbErr) {
       console.error('TC shop: failed to save pending order', dbErr)
+      // Without the saved order the credit could be spent again, so stop here.
+      if (creditMinor > 0) {
+        return NextResponse.json({ error: 'Could not start checkout. Please try again.' }, { status: 500 })
+      }
     }
 
     return NextResponse.json({ url: session.href })
