@@ -29,8 +29,8 @@ interface CartCtx {
 
 const Ctx = createContext<CartCtx | null>(null)
 
-function lineKey(item: Pick<CartItem, 'slug' | 'colorKey' | 'sizeLabel'>) {
-  return `${item.slug}|${item.colorKey ?? ''}|${item.sizeLabel}`
+function lineKey(item: Pick<CartItem, 'slug' | 'name' | 'colorKey' | 'sizeLabel'>) {
+  return `${item.slug}|${item.name}|${item.colorKey ?? ''}|${item.sizeLabel}`
 }
 
 const STORAGE_KEY = 'tc-shop-cart'

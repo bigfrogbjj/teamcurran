@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import Link from 'next/link'
 import { money, type TCProduct, type TCColorVariant, type TCSleeveVariant } from '@/lib/tc-products'
+import { stockColor, stockId, type StockMap } from '@/lib/tc-stock'
 import { useCart } from '../CartContext'
 
-export function ProductDetail({ product }: { product: TCProduct }) {
+export function ProductDetail({ product, stock }: { product: TCProduct; stock: StockMap }) {
   const router = useRouter()
   const { addItem, totalItems } = useCart()
 
@@ -18,7 +19,7 @@ export function ProductDetail({ product }: { product: TCProduct }) {
   const [selectedColor, setSelectedColor] = useState<TCColorVariant | null>(
     activeColorVariants[0] ?? null
   )
-  const [selectedSize, setSelectedSize] = useState('')
+  const [selectedSize, setSelectedSize] = useState(product.variants.length === 1 ? product.variants[0].sku : '')
   const [qty, setQty] = useState(1)
   const [error, setError] = useState('')
   const [added, setAdded] = useState(false)
@@ -30,8 +31,13 @@ export function ProductDetail({ product }: { product: TCProduct }) {
 
   const activeImage = selectedColor?.imageUrl ?? selectedSleeve?.imageUrl ?? product.imageUrl
 
+  const colorKey = stockColor(selectedSleeve?.key, selectedColor?.key)
+  const left = (size: string) => stock[stockId(product.slug, colorKey, size)] ?? 0
+  const soldOut = product.variants.every((v) => !left(v.sku))
+
   function handleAdd() {
     if (!selectedSize) { setError('Please select a size.'); return }
+    if (!left(selectedSize)) { setError('That size is sold out.'); return }
     setError('')
 
     addItem(
@@ -108,11 +114,8 @@ export function ProductDetail({ product }: { product: TCProduct }) {
             <div className="flex items-baseline gap-2 mt-4">
               <span className="text-3xl font-black">{money(product.priceMinor)}</span>
             </div>
-            <p className="text-gray-500 text-xs mt-1">+ {money(product.shippingMinor)} shipping</p>
-            <div className="mt-3 inline-flex items-center gap-2 bg-yellow-400/10 border border-yellow-500/40 rounded-lg px-3 py-2">
-              <span className="text-yellow-400 text-xs font-bold uppercase tracking-wider">Preorder</span>
-              <span className="text-yellow-300/70 text-xs">— ships after production · order by Nov 26</span>
-            </div>
+            {soldOut && <p className="mt-3 text-red-400 font-bold uppercase tracking-wider text-sm">Sold out</p>}
+            {product.note && <p className="mt-3 text-yellow-300 text-sm">{product.note}</p>}
 
             <div className="mt-4 space-y-1">
               {product.description.map((line, i) => (
@@ -173,7 +176,9 @@ export function ProductDetail({ product }: { product: TCProduct }) {
                     <button
                       key={v.sku}
                       onClick={() => setSelectedSize(v.sku)}
-                      className={`px-4 py-2 rounded border text-sm font-bold uppercase tracking-wide transition-colors ${
+                      disabled={!left(v.sku)}
+                      title={left(v.sku) ? undefined : 'Sold out'}
+                      className={`disabled:opacity-35 disabled:line-through px-4 py-2 rounded border text-sm font-bold uppercase tracking-wide transition-colors ${
                         selectedSize === v.sku
                           ? 'bg-blue-700 border-blue-600 text-white'
                           : 'bg-gray-900 border-gray-700 text-gray-300 hover:border-blue-700 hover:text-white'
@@ -197,7 +202,7 @@ export function ProductDetail({ product }: { product: TCProduct }) {
                   </button>
                   <span className="text-white font-bold text-lg w-6 text-center">{qty}</span>
                   <button
-                    onClick={() => setQty((q) => Math.min(10, q + 1))}
+                    onClick={() => setQty((q) => Math.max(1, Math.min(10, left(selectedSize) || 10, q + 1)))}
                     className="w-9 h-9 rounded border border-gray-700 text-white text-lg font-bold hover:border-blue-700 transition-colors flex items-center justify-center"
                   >
                     +
@@ -210,14 +215,15 @@ export function ProductDetail({ product }: { product: TCProduct }) {
               <div className="flex gap-3">
                 <button
                   onClick={handleAdd}
-                  className={`flex-1 font-black uppercase tracking-widest py-4 rounded-xl text-base transition-colors ${
+                  disabled={soldOut}
+                  className={`disabled:opacity-40 flex-1 font-black uppercase tracking-widest py-4 rounded-xl text-base transition-colors ${
                     added
                       ? 'bg-green-700 text-white'
                       : 'bg-blue-700 hover:bg-blue-600 text-white'
                   }`}
                   style={{ fontFamily: 'var(--font-anton), Arial, sans-serif' }}
                 >
-                  {added ? '✓ Added to Cart' : 'Add to Cart'}
+                  {soldOut ? 'Sold Out' : added ? '✓ Added to Cart' : 'Add to Cart'}
                 </button>
                 {totalItems > 0 && (
                   <button

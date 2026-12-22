@@ -13,7 +13,7 @@ const FILTERS: { key: Filter; label: string }[] = [
   { key: 'youth', label: 'Youth' },
 ]
 
-export default function ShopFilter({ products }: { products: TCProduct[] }) {
+export default function ShopFilter({ products, soldOut }: { products: TCProduct[]; soldOut: string[] }) {
   const [active, setActive] = useState<Filter>('all')
 
   const filtered = active === 'all' ? products : products.filter((p) => p.subcategory === active)
@@ -22,9 +22,9 @@ export default function ShopFilter({ products }: { products: TCProduct[] }) {
 
   return (
     <>
-      {/* Preorder banner */}
+      {/* Preorder status banner */}
       <div className="bg-blue-700 text-white text-center text-xs font-bold uppercase tracking-widest py-2.5 px-4">
-        🛒 Preorder Open — All Items Ship After Production · Order Deadline: <span className="text-yellow-300">November 29th (Sunday) at Midnight</span>
+        Preorders are in and are being shipped out or are ready for pickup
       </div>
 
       {/* Filter nav */}
@@ -55,8 +55,8 @@ export default function ShopFilter({ products }: { products: TCProduct[] }) {
 
       {/* Product sections */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <Section id="training" title="Training Gear" products={training} />
-        <Section id="apparel"  title="Apparel"       products={apparel}  />
+        <Section id="training" title="Training Gear" products={training} soldOut={soldOut} />
+        <Section id="apparel"  title="Apparel"       products={apparel} soldOut={soldOut} />
         {!training.length && !apparel.length && (
           <p className="text-gray-600 text-center py-16">No products found.</p>
         )}
@@ -65,7 +65,7 @@ export default function ShopFilter({ products }: { products: TCProduct[] }) {
   )
 }
 
-function Section({ id, title, products }: { id: string; title: string; products: TCProduct[] }) {
+function Section({ id, title, products, soldOut }: { id: string; title: string; products: TCProduct[]; soldOut: string[] }) {
   if (!products.length) return null
   return (
     <div id={id} className="mb-14 scroll-mt-24">
@@ -114,7 +114,9 @@ function Section({ id, title, products }: { id: string; title: string; products:
               <p className="text-gray-400 text-xs mt-1 leading-snug line-clamp-2">{p.tagline}</p>
               <div className="flex items-center justify-between mt-3">
                 <p className="text-white font-bold text-sm">{money(p.priceMinor)}</p>
-                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-500/40 text-yellow-400">Preorder</span>
+                {soldOut.includes(p.slug) && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-red-800 text-red-400">Sold out</span>
+                )}
               </div>
             </div>
           </Link>

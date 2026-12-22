@@ -4,6 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { useCart } from '../CartContext'
 import { money } from '@/lib/tc-products'
+import { TAX_RATE, calcShipping } from '@/lib/tc-stock'
 
 
 export default function CheckoutPage() {
@@ -30,17 +31,13 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const totalQty = lines.reduce((s, l) => s + l.qty, 0)
-  function calcShipping(qty: number) {
-    if (qty <= 1) return 1000
-    if (qty === 2) return 1500
-    if (qty <= 5) return 2000
-    return 2500
-  }
-  const shippingMinor = shippingOption === 'pickup' ? 0 : calcShipping(totalQty)
   const promoSavings = promoApplied ? Math.round(subtotalMinor * promoDiscountPct / 100) : 0
   const creditSavings = creditApplied ? Math.min(creditMinor, subtotalMinor - promoSavings) : 0
-  const totalMinor = subtotalMinor - promoSavings - creditSavings + shippingMinor
+  const pct = promoApplied ? promoDiscountPct : 0
+  const shipQuote = calcShipping(lines.map((l) => ({ slug: l.slug, unitMinor: Math.round(l.priceMinor * (100 - pct) / 100), qty: l.qty })))
+  const shippingMinor = shippingOption === 'pickup' ? 0 : shipQuote
+  const taxMinor = Math.round((subtotalMinor - promoSavings - creditSavings) * TAX_RATE)
+  const totalMinor = subtotalMinor - promoSavings - creditSavings + taxMinor + shippingMinor
 
   async function applyCredit() {
     setCreditError('')
@@ -172,7 +169,7 @@ export default function CheckoutPage() {
         {/* Order summary */}
         <div className="bg-gray-900 border border-gray-800 rounded-xl p-5 mb-6 space-y-3">
           {lines.map((line) => (
-            <div key={`${line.slug}|${line.colorKey}|${line.sizeLabel}`} className="flex justify-between text-sm">
+            <div key={`${line.slug}|${line.name}|${line.colorKey}|${line.sizeLabel}`} className="flex justify-between text-sm">
               <span className="text-gray-300">
                 {line.name}
                 {line.colorLabel ? ` · ${line.colorLabel}` : ''}
@@ -195,6 +192,10 @@ export default function CheckoutPage() {
             </div>
           )}
           <div className="border-t border-gray-800 pt-3 flex justify-between text-sm">
+            <span className="text-gray-400">Sales tax (8.75%)</span>
+            <span className="text-white">{money(taxMinor)}</span>
+          </div>
+          <div className="flex justify-between text-sm">
             <span className="text-gray-400">Shipping</span>
             <span className="text-white">{money(shippingMinor)}</span>
           </div>
@@ -273,7 +274,7 @@ export default function CheckoutPage() {
                 }`}
               >
                 <span className="block">Ship to me</span>
-                <span className="text-xs font-normal normal-case text-gray-400">{money(calcShipping(totalQty))}</span>
+                <span className="text-xs font-normal normal-case text-gray-400">{money(shipQuote)}</span>
               </button>
             </div>
           </div>
