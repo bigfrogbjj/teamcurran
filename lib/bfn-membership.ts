@@ -54,9 +54,11 @@ export async function grantStudentAccess(
     return;
   }
 
-  // On a paid tier: only the student access date moves. It opens the library
-  // on its own, so a student whose All Access has lapsed still gets in.
-  const changes = PAID_TIERS.includes(member.tier ?? "")
+  // On a paid tier, or linked to another academy (its ambassador, say): only
+  // the student access date moves. It opens the library on its own.
+  const otherAcademy = !!member.gym_id && member.gym_id !== gymId;
+  const dateOnly = PAID_TIERS.includes(member.tier ?? "") || otherAcademy;
+  const changes = dateOnly
     ? { gym_tchq_access_until: accessUntil }
     : {
         gym_id: gymId,
@@ -65,7 +67,10 @@ export async function grantStudentAccess(
         ...(member.full_name ? {} : { full_name: p.fullName || p.email }),
         ...(p.setAccessDate ? { gym_tchq_access_until: accessUntil } : {}),
       };
-  const { error } = await bfn.from("members").update(changes).eq("id", member.id);
+  let update = bfn.from("members").update(changes).eq("id", member.id);
+  // If they upgraded in the moment since we looked, leave the new tier alone.
+  if (!dateOnly) update = update.not("tier", "in", `(${PAID_TIERS.join(",")})`);
+  const { error } = await update;
   if (error) throw new Error(`BFN member update failed: ${error.message}`);
 }
 
